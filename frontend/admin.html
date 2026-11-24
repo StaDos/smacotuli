@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адмінка | Еники Беники</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #FFF9F2; padding: 20px; margin: 0; color: #3D2B1F; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(61,43,31,0.08); }
+        h1, h2 { font-family: 'Comfortaa', cursive; margin-top: 0; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: #E8734A; text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+        form { display: grid; gap: 16px; margin-bottom: 30px; padding: 20px; background: #FFF1E4; border-radius: 12px; }
+        label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+        label span.hint { font-weight: 400; font-size: 0.85rem; color: #7A6A5D; }
+        input, select, button { padding: 12px; border: 1px solid #e0d0c0; border-radius: 8px; font-size: 15px; font-family: inherit; }
+        input:focus, select:focus { outline: none; border-color: #E8734A; box-shadow: 0 0 0 3px rgba(232,115,74,0.15); }
+        button { background: #E8734A; color: white; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        button:hover { background: #d15f3b; }
+        .btn-secondary { background: #999; }
+        .btn-secondary:hover { background: #777; }
+        .form-actions { display: flex; gap: 10px; margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #f0e0d0; }
+        th { background: #FFF1E4; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .actions button { margin-right: 5px; padding: 6px 12px; font-size: 13px; border-radius: 6px; }
+        .btn-delete { background: #e74c3c; }
+        .btn-delete:hover { background: #c0392b; }
+        .btn-edit { background: #3498db; }
+        .btn-edit:hover { background: #2980b9; }
+        .error { color: #e74c3c; font-weight: 600; margin-top: 10px; min-height: 20px; }
+        .img-preview { margin-top: 8px; max-width: 120px; border-radius: 8px; display: none; }
+        .upload-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .upload-row input[type="file"] { flex: 1; min-width: 200px; }
+
+        #loginScreen { display: flex; align-items: center; justify-content: center; min-height: 80vh; }
+        .login-box { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); width: min(400px, 90%); text-align: center; }
+        .login-box h2 { margin-bottom: 10px; }
+        .login-box p { color: #7A6A5D; margin-bottom: 20px; }
+        .login-box input { width: 100%; margin-bottom: 15px; text-align: center; font-size: 1.1rem; }
+        .login-box button { width: 100%; padding: 14px; }
+        #mainScreen { display: none; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .logout-btn { background: #999; padding: 8px 16px; font-size: 14px; border-radius: 8px; }
+        .logout-btn:hover { background: #777; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(61,43,31,0.5); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #fff; padding: 30px; border-radius: 20px; width: min(400px, 90%); box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .modal-box h3 { margin-top: 0; text-align: center; font-family: 'Comfortaa', cursive; }
+        .modal-box label { display: block; font-weight: 600; font-size: 0.9rem; margin-top: 12px; margin-bottom: 4px; }
+        .modal-box input { width: 100%; padding: 10px; border: 1px solid #e0d0c0; border-radius: 8px; font-family: inherit; box-sizing: border-box; }
+        .modal-box .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-box .modal-actions button { flex: 1; padding: 12px; border-radius: 8px; }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .container { padding: 16px; border-radius: 12px; }
+            h1 { font-size: 1.5rem; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            tr { background: #fff; border: 1px solid #f0e0d0; border-radius: 10px; margin-bottom: 12px; padding: 8px; }
+            td { border: none; padding: 8px 6px; position: relative; padding-left: 45%; font-size: 0.9rem; min-height: 30px; }
+            td:before { content: attr(data-label); position: absolute; left: 6px; font-weight: 700; color: #7A6A5D; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+            .actions button { padding: 8px 12px; font-size: 13px; }
+            form { padding: 16px; gap: 12px; }
+            .upload-row { flex-direction: column; align-items: stretch; }
+            .upload-row input[type="file"] { width: 100%; }
+            .header-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+            .header-bar > div { justify-content: stretch; }
+            .logout-btn { width: 100%; }
+            .login-box { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Екран входу -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2>🔒 Вхід в адмінку</h2>
+            <p>Введіть пароль для доступу</p>
+            <input type="password" id="passwordInput" placeholder="Пароль" autocomplete="off">
+            <button id="loginBtn">Увійти</button>
+            <p id="loginError" class="error"></p>
+            <a href="/" style="color: #E8734A; font-size: 0.9rem;">← Назад на сайт</a>
+        </div>
+    </div>
+
+    <!-- Основний екран -->
+    <div id="mainScreen">
+        <div class="container">
+            <div class="header-bar">
+                <a href="/" class="back-link">← Назад на сайт</a>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="changePasswordBtn" style="background: #3498db; padding: 8px 16px; font-size: 14px; border-radius: 8px;">🔑 Змінити пароль</button>
+                    <button class="logout-btn" id="logoutBtn">Вийти</button>
+                </div>
+            </div>
+            <h1>Управління товарами</h1>
+            
+            <form id="productForm">
+                <h2 id="formTitle">Додати новий товар</h2>
+                <input type="hidden" id="productId">
+                <label>Назва товару *<input type="text" id="title" placeholder="Наприклад: Вареники з вишнею" required></label>
+                <label>Опис <span class="hint">(коротко, 1-2 речення)</span><input type="text" id="description" placeholder="Ніжне тісто, соковита вишня..."></label>
+                <label>Ціна за кілограм (грн) *<input type="number" id="price" placeholder="180" required step="0.01" min="0"></label>
+                <label>Категорія
+                    <select id="category">
+                        <option value="">— Оберіть категорію —</option>
+                        <option value="Вареники">Вареники</option>
+                        <option value="Млинці">Млинці</option>
+                        <option value="Котлети">Котлети</option>
+                        <option value="Голубці">Голубці</option>
+                        <option value="Сирники">Сирники</option>
+                        <option value="Пельмені">Пельмені</option>
+                        <option value="Інше">Інше</option>
+                    </select>
+                </label>
+                <label>Фото
+                    <div class="upload-row">
+                        <input type="file" id="imageFile" accept="image/*">
+                        <span id="uploadStatus" style="font-size: 0.9rem; color: #7A6A5D;"></span>
+                    </div>
+                    <input type="hidden" id="img" placeholder="Шлях до фото">
+                    <img id="imgPreview" class="img-preview" alt="Прев'ю">
+                </label>
+                <div class="form-actions">
+                    <button type="submit">Зберегти</button>
+                    <button type="button" class="btn-secondary" id="resetBtn">Скасувати</button>
+                </div>
+            </form>
+            
+            <div id="errorMsg" class="error"></div>
+
+            <table>
+                <thead><tr><th>ID</th><th>Фото</th><th>Назва</th><th>Ціна</th><th>Категорія</th><th>Дії</th></tr></thead>
+                <tbody id="productList"><tr><td colspan="6">Завантаження...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модалка зміни паролю -->
+    <div id="passwordModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>🔑 Зміна паролю</h3>
+            <label>Поточний пароль</label><input type="password" id="oldPassword" placeholder="Введіть поточний пароль">
+            <label>Новий пароль</label><input type="password" id="newPassword" placeholder="Мінімум 6 символів">
+            <label>Підтвердження нового паролю</label><input type="password" id="confirmPassword" placeholder="Повторіть новий пароль">
+            <p id="passwordError" class="error" style="text-align: center; margin: 10px 0;"></p>
+            <p id="passwordSuccess" style="color: #27ae60; font-size: 0.9rem; text-align: center; min-height: 20px; margin: 10px 0;"></p>
+            <div class="modal-actions">
+                <button id="savePasswordBtn">Зберегти</button>
+                <button id="cancelPasswordBtn" class="btn-secondary">Скасувати</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/products';
+        const UPLOAD_URL = '/api/upload';
+        const LOGIN_URL = '/api/admin/login';
+        const CHANGE_PASSWORD_URL = '/api/admin/change-password';
+
+        // ==== Стан ====
+        let authToken = localStorage.getItem('smakotuli_admin_token') || '';
+
+        const loginScreen = document.getElementById('loginScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const loginBtn = document.getElementById('loginBtn');
+        const passwordInput = document.getElementById('passwordInput');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // ==== Перевірка токена (запит до захищеного API) ====
+        async function validateToken() {
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                return res.status !== 401;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // ==== Вхід ====
+        async function tryLogin(password) {
+            try {
+                const res = await fetch(LOGIN_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    authToken = data.token;
+                    localStorage.setItem('smakotuli_admin_token', authToken);
+                    showMainScreen();
+                    return true;
+                }
+                const err = await res.json().catch(() => ({}));
+                loginError.textContent = err.detail || 'Невірний пароль';
+                return false;
+            } catch (e) {
+                loginError.textContent = 'Помилка з\'єднання з сервером';
+                return false;
+            }
+        }
+
+        function showMainScreen() {
+            loginScreen.style.display = 'none';
+            mainScreen.style.display = 'block';
+            loadProducts();
+        }
+
+        function showLoginScreen() {
+            loginScreen.style.display = 'flex';
+            mainScreen.style.display = 'none';
+            passwordInput.value = '';
+            localStorage.removeItem('smakotuli_admin_token');
+            authToken = '';
+            setTimeout(() => passwordInput.focus(), 100);
+        }
+
+        // ==== Ініціалізація ====
+        async function init() {
+            if (authToken) {
+                const ok = await validateToken();
+                if (ok) {
+                    showMainScreen();
+                } else {
+                    showLoginScreen();
+                }
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        // ==== Обробники входу ====
+        loginBtn.addEventListener('click', async () => {
+            loginError.textContent = '';
+            const pass = passwordInput.value.trim();
+            if (!pass) { loginError.textContent = 'Введіть пароль'; return; }
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Перевірка...';
+            await tryLogin(pass);
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Увійти';
+        });
+
+        passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+        logoutBtn.addEventListener('click', showLoginScreen);
+
+        // ==== Заголовок для API ====
+        function authHeaders(extra = {}) {
+            return { ...extra, 'Authorization': `Bearer ${authToken}` };
+        }
+
+        // ==== Перевірка на 401 ====
+        function handle401(res) {
+            if (res.status === 401) {
+                showLoginScreen();
+                return true;
+            }
+            return false;
+        }
+
+        // ==== Завантажити товари ====
+        async function loadProducts() {
+            const list = document.getElementById('productList');
+            const errorMsg = document.getElementById('errorMsg');
+            try {
+                list.innerHTML = '<tr><td colspan="6">Завантаження...</td></tr>';
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error('Помилка сервера: ' + res.status);
+                const products = await res.json();
+                if (products.length === 0) {
+                    list.innerHTML = '<tr><td colspan="6">Товарів ще немає. Додайте перший!</td></tr>';
+                    return;
+                }
+                list.innerHTML = products.map(p => `
+                    <tr>
+                        <td data-label="ID">${p.id}</td>
+                        <td data-label="Фото"><img src="${p.img || 'https://placehold.co/40x40/eee/999?text=?'}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;" onerror="this.src='https://placehold.co/40x40/eee/999?text=?'"></td>
+                        <td data-label="Назва">${p.title}</td>
+                        <td data-label="Ціна">${p.price} ₴</td>
+                        <td data-label="Категорія">${p.category || '—'}</td>
+                        <td data-label="Дії" class="actions">
+                            <button class="btn-edit" onclick="editProduct(${p.id}, '${p.title.replace(/'/g, "\\'")}', '${(p.description || '').replace(/'/g, "\\'")}', ${p.price}, '${(p.img || '').replace(/'/g, "\\'")}', '${(p.category || '').replace(/'/g, "\\'")}')">Редагувати</button>
+                            <button class="btn-delete" onclick="deleteProduct(${p.id})">Видалити</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error("Помилка завантаження:", e);
+                errorMsg.textContent = "Не вдалося завантажити товари: " + e.message;
+                list.innerHTML = '<tr><td colspan="6" style="color:red;">Помилка завантаження</td></tr>';
+            }
+        }
+
+        // ==== Завантаження фото ====
+        const imgInput = document.getElementById('img');
+        const fileInput = document.getElementById('imageFile');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const imgPreview = document.getElementById('imgPreview');
+
+        function updatePreview(url) {
+            if (url) { imgPreview.src = url; imgPreview.style.display = 'block'; }
+            else { imgPreview.style.display = 'none'; }
+        }
+
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+            uploadStatus.textContent = '⏳ Завантаження...';
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch(UPLOAD_URL, { method: 'POST', headers: authHeaders(), body: formData });
+                if (handle401(res)) return;
+                if (!res.ok) throw new Error('Помилка завантаження: ' + res.status);
+                const data = await res.json();
+                imgInput.value = data.url;
+                updatePreview(data.url);
+                uploadStatus.textContent = '✅ Завантажено';
+            } catch (e) {
+                uploadStatus.textContent = '❌ ' + e.message;
+            }
+        });
+
+        // ==== Форма ====
+        const form = document.getElementById('productForm');
+        const errorMsg = document.getElementById('errorMsg');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMsg.textContent = '';
+            const id = document.getElementById('productId').value;
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                price: parseFloat(document.getElementById('price').value),
+                img: imgInput.value || 'img/default.jpg',
+                category: document.getElementById('category').value
+            };
+            try {
+                let res;
+                if (id) {
+                    res = await fetch(`${API_URL}/${id}`, { method: 'PUT', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data) });
+                } else {
+                    res = await fetch(API_URL, { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(data) });
+                }
+                if (handle401(res)) return;
+                if (!res.ok) throw new Error('Сервер повернув ' + res.status);
+                resetForm();
+                loadProducts();
+            } catch (e) {
+                errorMsg.textContent = "Помилка збереження: " + e.message;
+            }
+        });
+
+        function resetForm() {
+            form.reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('formTitle').innerText = 'Додати новий товар';
+            errorMsg.textContent = '';
+            imgInput.value = '';
+            uploadStatus.textContent = '';
+            updatePreview(null);
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', resetForm);
+
+        async function deleteProduct(id) {
+            if (!confirm('Видалити цей товар?')) return;
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (handle401(res)) return;
+                if (!res.ok) throw new Error('Помилка видалення');
+                loadProducts();
+            } catch (e) {
+                errorMsg.textContent = "Помилка видалення: " + e.message;
+            }
+        }
+
+        function editProduct(id, title, desc, price, img, category) {
+            document.getElementById('productId').value = id;
+            document.getElementById('title').value = title;
+            document.getElementById('description').value = desc;
+            document.getElementById('price').value = price;
+            imgInput.value = img;
+            document.getElementById('category').value = category;
+            document.getElementById('formTitle').innerText = 'Редагувати товар';
+            updatePreview(img);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==== Зміна паролю ====
+        const passwordModal = document.getElementById('passwordModal');
+        const changePasswordBtn = document.getElementById('changePasswordBtn');
+        const savePasswordBtn = document.getElementById('savePasswordBtn');
+        const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
+        const passwordError = document.getElementById('passwordError');
+        const passwordSuccess = document.getElementById('passwordSuccess');
+
+        changePasswordBtn.addEventListener('click', () => {
+            passwordModal.classList.add('active');
+            passwordError.textContent = '';
+            passwordSuccess.textContent = '';
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        });
+
+        cancelPasswordBtn.addEventListener('click', () => passwordModal.classList.remove('active'));
+        passwordModal.addEventListener('click', (e) => { if (e.target === passwordModal) passwordModal.classList.remove('active'); });
+
+        savePasswordBtn.addEventListener('click', async () => {
+            passwordError.textContent = '';
+            passwordSuccess.textContent = '';
+            const oldPwd = document.getElementById('oldPassword').value;
+            const newPwd = document.getElementById('newPassword').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+            if (!oldPwd || !newPwd || !confirmPwd) { passwordError.textContent = 'Заповніть усі поля'; return; }
+            if (newPwd !== confirmPwd) { passwordError.textContent = 'Нові паролі не збігаються'; return; }
+            if (newPwd.length < 6) { passwordError.textContent = 'Новий пароль має бути мінімум 6 символів'; return; }
+            
+            savePasswordBtn.disabled = true;
+            savePasswordBtn.textContent = 'Збереження...';
+            
+            try {
+                const res = await fetch(CHANGE_PASSWORD_URL, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ old_password: oldPwd, new_password: newPwd })
+                });
+                if (handle401(res)) return;
+                if (res.ok) {
+                    passwordSuccess.textContent = '✅ Пароль успішно змінено!';
+                    setTimeout(() => { passwordModal.classList.remove('active'); }, 1500);
+                } else {
+                    const err = await res.json();
+                    passwordError.textContent = err.detail || 'Помилка зміни паролю';
+                }
+            } catch (e) {
+                passwordError.textContent = 'Помилка з\'єднання з сервером';
+            } finally {
+                savePasswordBtn.disabled = false;
+                savePasswordBtn.textContent = 'Зберегти';
+            }
+        });
+
+        // Старт
+        init();
+    </script>
+</body>
+</html>

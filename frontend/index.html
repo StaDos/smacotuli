@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Еники Беники — домашні напівфабрикати</title>
+  <meta name="description" content="Домашні напівфабрикати з любов'ю. Пельмені, вареники, голубці, котлети — замовляйте онлайн." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="header" id="header">
+  <div class="container header__inner">
+    <a href="javascript:void(0)" class="logo" id="logoLink">
+      <span class="logo__icon">🥟</span>
+      <span class="logo__text">Еники Беники</span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a href="#contacts" class="nav__link">Контакти</a>
+      <a href="#delivery" class="nav__link">Доставка</a>
+      <a href="#about" class="nav__link">Про нас</a>
+    </nav>
+
+    <div class="header__actions">
+      <button class="cart-btn" id="cartBtn" aria-label="Кошик">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+  
+    
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero__bg"></div>
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <h1 class="hero__title">Домашні напівфабрикати<br><span>з любов'ю</span></h1>
+        <p class="hero__subtitle">Ліпимо вручну щодня з якісних продуктів. Пельмені, вареники, голубці, котлети, млинці - все свіже та смачне.</p>
+    </div>
+      <div class="hero__illustration" aria-hidden="true">
+        <div class="float-emoji float-emoji--1">🥟</div>
+        <div class="float-emoji float-emoji--2">🥬</div>
+        <div class="float-emoji float-emoji--3">🥟</div>
+      </div>
+    </div>
+    <div class="hero__wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+        <path d="M0,40 C240,100 480,0 720,40 C960,80 1200,20 1440,50 L1440,100 L0,100 Z" fill="#FFF9F2"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== CATALOG ===== -->
+  <section class="catalog" id="catalog">
+    <div class="container">
+      <h2 class="section-title">Наш каталог</h2>
+      
+      <!-- Фільтри категорій -->
+      <div class="categories" id="categories">
+        <button class="cat-btn active" data-cat="all">Усі</button>
+        <button class="cat-btn" data-cat="Вареники">Вареники</button>
+        <button class="cat-btn" data-cat="Млинці">Млинці</button>
+        <button class="cat-btn" data-cat="Пельмені">Пельмені</button>
+        <button class="cat-btn" data-cat="Голубці">Голубці</button>
+        <button class="cat-btn" data-cat="Сирники">Сирники</button>
+        
+        <button class="cat-btn" data-cat="Котлети">Котлети та фрикадельки</button>
+      </div>
+
+      <div class="catalog__grid" id="catalogGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===== INFO ===== -->
+  <section class="info" id="delivery">
+    <div class="container info__grid">
+      <div class="info__card">
+        <div class="info__icon">🚚</div>
+        <h3>Доставка</h3>
+        <p>Доставляємо власними силами по місту раз на день.</p>
+      </div>
+      <div class="info__card" id="about">
+        <div class="info__icon">👩‍🍳</div>
+        <h3>Про нас</h3>
+        <p>Сімейна справа. Ліпимо вручну з якісних продуктів, без консервантів і зайвих добавок.</p>
+      </div>
+      <div class="info__card" id="contacts">
+  <div class="info__icon">📞</div>
+  <h3>Контакти</h3>
+  <p>
+    <a href="tel:+380665720125" class="contact-link">066 572 01 25</a><br>
+    <a href="https://t.me/irka5152" target="_blank" rel="noopener" class="contact-link">@irka5152</a><br>
+    Графік: 9:00 – 20:00
+  </p>
+</div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span>© 2026 Еники Беники. Зроблено з ♥</span>
+      <a href="/admin.html" class="footer__admin" title="Адмінка">⚙️</a>
+    </div>
+  </footer>
+
+  <!-- ===== CART DRAWER ===== -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-drawer__header">
+      <h3>Кошик</h3>
+      <button class="cart-drawer__close" id="cartClose" aria-label="Закрити">✕</button>
+    </div>
+    <div class="cart-drawer__body" id="cartItems">
+      <p class="cart-empty">Кошик порожній 🥺</p>
+    </div>
+    <div class="cart-drawer__footer">
+      <div class="cart-total">
+        <span>Разом:</span>
+        <span id="cartTotal">0 ₴</span>
+      </div>
+      <button class="btn btn--primary btn--full" id="checkoutBtn">Замовити</button>
+      <button class="btn btn--secondary btn--full" id="clearCartBtn" style="margin-top: 8px; background: transparent; color: #E8734A; border: 2px solid #E8734A;">Очистити кошик</button>
+    </div>
+  </aside>
+
+  <!-- ===== МОДАЛКА ЗАМОВЛЕННЯ ===== -->
+  <div class="order-modal" id="orderModal">
+    <div class="order-modal__content">
+      <h3>Оформлення замовлення</h3>
+      <form id="orderForm">
+        <label>Номер телефону для зв'язку *</label>
+        <input type="tel" id="orderPhone" placeholder="+380 (XX) XXX-XX-XX" required>
+        
+        <label>Ваше ім'я</label>
+        <input type="text" id="orderName" placeholder="Як до вас звертатися?">
+        
+        <label>Адреса доставки</label>
+        <input type="text" id="orderAddress" placeholder="Вулиця, будинок, квартира">
+        
+        <label>Коментар до замовлення</label>
+        <textarea id="orderComment" rows="3" placeholder="Наприклад: подзвоніть за 30 хвилин"></textarea>
+        
+        <div class="order-modal__actions">
+          <button type="submit" class="btn btn--primary">Підтвердити</button>
+          <button type="button" class="btn btn--secondary" id="orderCancelBtn">Скасувати</button>
+        </div>
+        <p id="orderError" style="color: #e74c3c; font-size: 0.9rem; text-align: center; min-height: 20px;"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+  <!-- Модалка підтвердження -->
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-modal__content">
+    <p id="confirmMessage">Ви впевнені?</p>
+    <div class="confirm-modal__actions">
+      <button class="btn btn--primary" id="confirmYes">Так</button>
+      <button class="btn btn--secondary" id="confirmNo">Скасувати</button>
+    </div>
+  </div>
+</div>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  
+</body>
+</html>
