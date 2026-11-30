@@ -1,6 +1,8 @@
 
 from backend.bot import send_order_to_admin
+from contextlib import asynccontextmanager
 import asyncio
+from backend.bot import bot, dp, send_order_to_admin  # імпорт глобальних об'єктів
 from fastapi import FastAPI, HTTPException, UploadFile, File, Header, Depends, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -15,7 +17,20 @@ import hashlib
 import secrets
 import jwt
 
-app = FastAPI(title="Еники Беники API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Запускаємо бота в тому ж event loop, що й FastAPI
+    bot_task = asyncio.create_task(dp.start_polling(bot))
+    yield
+    # Зупиняємо бота при вимкненні сервера
+    bot_task.cancel()
+    try:
+        await bot_task
+    except asyncio.CancelledError:
+        pass
+    await bot.session.close()
+
+app = FastAPI(title="Еники Беники API", lifespan=lifespan)
 
 # --- Налаштування шляхів ---
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +46,12 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 JWT_SECRET = os.environ.get("JWT_SECRET", secrets.token_hex(32))
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = 30
+# --- Статуси товарів ---
+PRODUCT_STATUSES = ("in_stock", "pre_order")
+STATUS_LABELS = {
+    "in_stock": "В наявності",
+    "pre_order": "Під замовлення"
+}
 
 # --- Захист від брутфорсу ---
 MAX_ATTEMPTS_IP = 5
@@ -122,7 +143,9 @@ def init_db():
             description TEXT,
             price REAL NOT NULL,
             img TEXT,
-            category TEXT
+            category TEXT,
+            status TEXT DEFAULT 'in_stock',
+            is_promo INTEGER DEFAULT 0
         )
     ''')
     cursor.execute('''
@@ -143,6 +166,13 @@ def init_db():
             value TEXT NOT NULL
         )
     ''')
+        # Міграція: додаємо status, якщо колонки немає
+    cursor.execute("PRAGMA table_info(products)")
+    cols = [row[1] for row in cursor.fetchall()]
+    if "status" not in cols:
+        cursor.execute("ALTER TABLE products ADD COLUMN status TEXT DEFAULT 'in_stock'")
+    if "is_promo" not in cols:
+        cursor.execute("ALTER TABLE products ADD COLUMN is_promo INTEGER DEFAULT 0")
 
     # Початковий пароль (якщо ще немає)
     cursor.execute("SELECT value FROM settings WHERE key='admin_password'")
@@ -176,9 +206,13 @@ class ProductBase(BaseModel):
     price: float
     img: Optional[str] = ""
     category: Optional[str] = ""
+    status: Optional[str] = "in_stock"
+    is_promo: Optional[int] = 0
 
 class ProductCreate(ProductBase): pass
 class Product(ProductBase): id: int
+
+
 
 class LoginRequest(BaseModel): password: str
 class ChangePasswordRequest(BaseModel):
@@ -192,6 +226,9 @@ class OrderCreate(BaseModel):
     comment: Optional[str] = ""
     items: List[dict]
     total: float
+
+class StatusUpdate(BaseModel):
+    status: str
 
 # --- Перевірка паролю з БД ---
 def get_stored_password() -> tuple:
@@ -263,11 +300,17 @@ def get_products():
     conn.close()
     return [dict(row) for row in rows]
 
+
 @app.post("/api/products", response_model=Product, dependencies=[Depends(require_admin)])
 def create_product(product: ProductCreate):
+    if product.status not in PRODUCT_STATUSES:
+        raise HTTPException(status_code=400, detail="Невідомий статус")
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO products (title, description, price, img, category) VALUES (?, ?, ?, ?, ?)", (product.title, product.description, product.price, product.img, product.category))
+    cursor.execute(
+        "INSERT INTO products (title, description, price, img, category, status, is_promo) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (product.title, product.description, product.price, product.img, product.category, product.status, product.is_promo)
+    )
     conn.commit()
     new_id = cursor.lastrowid
     conn.close()
@@ -275,15 +318,36 @@ def create_product(product: ProductCreate):
 
 @app.put("/api/products/{product_id}", response_model=Product, dependencies=[Depends(require_admin)])
 def update_product(product_id: int, product: ProductCreate):
+    if product.status not in PRODUCT_STATUSES:
+        raise HTTPException(status_code=400, detail="Невідомий статус")
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
-    cursor.execute("UPDATE products SET title=?, description=?, price=?, img=?, category=? WHERE id=?", (product.title, product.description, product.price, product.img, product.category, product_id))
+    cursor.execute(
+        "UPDATE products SET title=?, description=?, price=?, img=?, category=?, status=?, is_promo=? WHERE id=?",
+        (product.title, product.description, product.price, product.img, product.category, product.status, product.is_promo, product_id)
+    )
     if cursor.rowcount == 0:
         conn.close()
         raise HTTPException(status_code=404, detail="Товар не знайдено")
     conn.commit()
     conn.close()
     return {**product.dict(), "id": product_id}
+
+
+
+@app.post("/api/admin/products/{product_id}/status", dependencies=[Depends(require_admin)])
+def set_product_status(product_id: int, payload: StatusUpdate):
+    if payload.status not in PRODUCT_STATUSES:
+        raise HTTPException(status_code=400, detail="Невідомий статус")
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE products SET status=? WHERE id=?", (payload.status, product_id))
+    if cursor.rowcount == 0:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Товар не знайдено")
+    conn.commit()
+    conn.close()
+    return {"status": "ok", "product_id": product_id, "new_status": payload.status}
 
 @app.delete("/api/products/{product_id}", dependencies=[Depends(require_admin)])
 def delete_product(product_id: int):
@@ -309,20 +373,29 @@ async def upload_file(file: UploadFile = File(...)):
     with open(filepath, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     return {"url": f"/uploads/{filename}", "filename": filename}
-
 @app.post("/api/orders")
-def create_order(order: OrderCreate):
+async def create_order(order: OrderCreate):
     if not order.phone or len(order.phone.strip()) < 10:
         raise HTTPException(status_code=400, detail="Вкажіть коректний номер телефону")
+    for item in order.items:
+        qty = item.get('qty', 0)
+        if qty < 0.5:
+            raise HTTPException(status_code=400, detail="Мінімальна кількість — 0.5 кг")
+        if qty % 0.5 != 0:
+            raise HTTPException(status_code=400, detail="Кількість має бути кратною 0.5 кг")
+            
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     items_json = json.dumps(order.items, ensure_ascii=False)
-    cursor.execute("INSERT INTO orders (phone, name, address, comment, items, total) VALUES (?, ?, ?, ?, ?, ?)", (order.phone, order.name, order.address, order.comment, items_json, order.total))
+    cursor.execute(
+        "INSERT INTO orders (phone, name, address, comment, items, total) VALUES (?, ?, ?, ?, ?, ?)", 
+        (order.phone, order.name, order.address, order.comment, items_json, order.total)
+    )
     conn.commit()
     order_id = cursor.lastrowid
     conn.close()
     
-    # Відправляємо в Telegram (асинхронно, не блокуємо відповідь)
+    # Формуємо дані для відправки в Telegram
     order_data = {
         "order_id": order_id,
         "phone": order.phone,
@@ -334,14 +407,10 @@ def create_order(order: OrderCreate):
     }
     
     try:
-        # Запускаємо відправку в окремому потоці (бо FastAPI синхронний тут)
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(send_order_to_admin(order_data))
-        loop.close()
+        # Тепер просто await, бо бот працює в тому ж event loop
+        await send_order_to_admin(order_data)
     except Exception as e:
         print(f"⚠️ Не вдалося відправити замовлення в Telegram: {e}")
-        # Не ламаємо замовлення, якщо бот не відповів
     
     print(f"\n=== НОВЕ ЗАМОВЛЕННЯ #{order_id} ===\nТелефон: {order.phone}\nСума: {order.total} ₴\n")
     return {"status": "ok", "order_id": order_id, "message": "Замовлення прийнято!"}

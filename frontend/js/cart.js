@@ -7,7 +7,7 @@ const Cart = (() => {
   const getItems = () => ({ ...items });
   const totalCount = () => Object.values(items).reduce((s, q) => s + q, 0);
 
-  const add = (id, qty = 1) => {
+  const add = (id, qty = 0.5) => {
     items[id] = (items[id] || 0) + qty;
     if (items[id] <= 0) delete items[id];
     save();

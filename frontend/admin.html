@@ -42,6 +42,44 @@
         .login-box button { width: 100%; padding: 14px; }
         #mainScreen { display: none; }
         .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        /* Група кнопок у шапці */
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Загальний стиль для кнопок дій */
+.btn-action {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+}
+
+.btn-action:active {
+    transform: scale(0.97);
+}
+
+.btn-password {
+    background: #3498db;
+    color: #fff;
+}
+.btn-password:hover {
+    background: #2980b9;
+}
+
+.logout-btn {
+    background: #999;
+    color: #fff;
+}
+.logout-btn:hover {
+    background: #777;
+}
         .logout-btn { background: #999; padding: 8px 16px; font-size: 14px; border-radius: 8px; }
         .logout-btn:hover { background: #777; }
 
@@ -67,11 +105,35 @@
             form { padding: 16px; gap: 12px; }
             .upload-row { flex-direction: column; align-items: stretch; }
             .upload-row input[type="file"] { width: 100%; }
-            .header-bar { flex-direction: column; align-items: stretch; gap: 10px; }
-            .header-bar > div { justify-content: stretch; }
-            .logout-btn { width: 100%; }
-            .login-box { padding: 24px; }
-        }
+            .header-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .header-bar .back-link {
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .btn-action {
+        flex: 1; /* кнопки однакової ширини */
+        padding: 12px 10px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    /* Забираємо старий стиль, що розтягував "Вийти" на всю ширину */
+    .logout-btn {
+        width: auto;
+    }
+}
     </style>
 </head>
 <body>
@@ -92,12 +154,12 @@
     <div id="mainScreen">
         <div class="container">
             <div class="header-bar">
-                <a href="/" class="back-link">← Назад на сайт</a>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <button id="changePasswordBtn" style="background: #3498db; padding: 8px 16px; font-size: 14px; border-radius: 8px;">🔑 Змінити пароль</button>
-                    <button class="logout-btn" id="logoutBtn">Вийти</button>
-                </div>
-            </div>
+    <a href="/" class="back-link">← Назад на сайт</a>
+    <div class="header-actions">
+        <button id="changePasswordBtn" class="btn-action btn-password">🔑 Змінити пароль</button>
+        <button class="logout-btn btn-action" id="logoutBtn">Вийти</button>
+    </div>
+</div>
             <h1>Управління товарами</h1>
             
             <form id="productForm">
@@ -125,6 +187,18 @@
                     </div>
                     <input type="hidden" id="img" placeholder="Шлях до фото">
                     <img id="imgPreview" class="img-preview" alt="Прев'ю">
+                </label>
+                <label>Статус
+                    <select id="status">
+                        <option value="in_stock">✅ В наявності</option>
+                        <option value="pre_order">⏳ Під замовлення</option>
+                    </select>
+                </label>
+
+                <label style="display: flex; flex-direction: row; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="is_promo" style="width: 18px; height: 18px; margin: 0;">
+                    <span style="font-weight: 600; font-size: 0.95rem; color: #3D2B1F;">Акція</span>
+                    <span style="font-weight: 400; font-size: 0.85rem; color: #7A6A5D;">(позначити як акційний)</span>
                 </label>
                 <div class="form-actions">
                     <button type="submit">Зберегти</button>
@@ -288,6 +362,12 @@
                         <td data-label="Назва">${p.title}</td>
                         <td data-label="Ціна">${p.price} ₴</td>
                         <td data-label="Категорія">${p.category || '—'}</td>
+                        <td data-label="Статус">
+                        <select onchange="changeStatus(${p.id}, this.value)" style="padding: 4px; border-radius: 4px;">
+                        <option value="in_stock" ${p.status === 'in_stock' ? 'selected' : ''}>✅ В наявності</option>
+                        <option value="pre_order" ${p.status === 'pre_order' ? 'selected' : ''}>⏳ Під замовлення</option>
+                        </select>
+                        </td>
                         <td data-label="Дії" class="actions">
                             <button class="btn-edit" onclick="editProduct(${p.id}, '${p.title.replace(/'/g, "\\'")}', '${(p.description || '').replace(/'/g, "\\'")}', ${p.price}, '${(p.img || '').replace(/'/g, "\\'")}', '${(p.category || '').replace(/'/g, "\\'")}')">Редагувати</button>
                             <button class="btn-delete" onclick="deleteProduct(${p.id})">Видалити</button>
@@ -344,7 +424,9 @@
                 description: document.getElementById('description').value,
                 price: parseFloat(document.getElementById('price').value),
                 img: imgInput.value || 'img/default.jpg',
-                category: document.getElementById('category').value
+                category: document.getElementById('category').value,
+                status: document.getElementById('status').value,           // <-- додай
+                is_promo: document.getElementById('is_promo').checked ? 1 : 0
             };
             try {
                 let res;
@@ -374,6 +456,33 @@
 
         document.getElementById('resetBtn').addEventListener('click', resetForm);
 
+
+        async function changeStatus(id, status) {
+            try {
+                const res = await fetch(`/api/admin/products/${id}/status`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                if (res.status === 401) {
+                    showLoginScreen();
+                    return;
+                }
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.detail || 'Помилка ' + res.status);
+                }
+                // ✅ Успіх — нічого не робимо, статус вже змінено в БД
+                // (можна додати маленький toast, але не обов'язково)
+            } catch (e) {
+                alert('Не вдалося змінити статус: ' + e.message);
+            }
+        }
+
+
         async function deleteProduct(id) {
             if (!confirm('Видалити цей товар?')) return;
             try {
@@ -393,6 +502,8 @@
             document.getElementById('price').value = price;
             imgInput.value = img;
             document.getElementById('category').value = category;
+            document.getElementById('status').value = product.status || 'in_stock';
+            document.getElementById('is_promo').checked = product.is_promo == 1;
             document.getElementById('formTitle').innerText = 'Редагувати товар';
             updatePreview(img);
             window.scrollTo({ top: 0, behavior: 'smooth' });

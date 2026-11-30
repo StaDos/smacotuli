@@ -40,12 +40,12 @@ async def cmd_start(message: types.Message):
     
     # Кнопка-вебапп для відкриття вітрини всередині Telegram
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(
-            text="🥟 Відкрити вітрину", 
-            web_app=WebAppInfo(url=WEBAPP_URL)
-        )],
-        [InlineKeyboardButton(text="📞 Зв'язатися з нами", callback_data="contact")]
-    ])
+    [InlineKeyboardButton(
+        text="🥟 Відкрити вітрину", 
+        url=WEBAPP_URL  # <-- Звичайне посилання замість WebApp
+    )],
+    [InlineKeyboardButton(text="📞 Зв'язатися з нами", callback_data="contact")]
+])
     
     text = (
         f"👋 Вітаємо, <b>{user_name}</b>!\n\n"

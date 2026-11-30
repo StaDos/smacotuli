@@ -14,8 +14,8 @@
   <header class="header" id="header">
   <div class="container header__inner">
     <a href="javascript:void(0)" class="logo" id="logoLink">
-      <span class="logo__icon">🥟</span>
-      <span class="logo__text">Еники Беники</span>
+      <img src="img/logo.png" alt="Еники Беники" class="logo__img">
+
     </a>
 
     <nav class="nav" id="nav">
@@ -47,7 +47,7 @@
     <div class="hero__bg"></div>
     <div class="container hero__inner">
       <div class="hero__content">
-        <h1 class="hero__title">Домашні напівфабрикати<br><span>з любов'ю</span></h1>
+        <h1 class="hero__title">Домашні напівфабрикати<br><span>з любов'ю до традицій</span></h1>
         <p class="hero__subtitle">Ліпимо вручну щодня з якісних продуктів. Пельмені, вареники, голубці, котлети, млинці - все свіже та смачне.</p>
     </div>
       <div class="hero__illustration" aria-hidden="true">
@@ -60,6 +60,16 @@
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
         <path d="M0,40 C240,100 480,0 720,40 C960,80 1200,20 1440,50 L1440,100 L0,100 Z" fill="#FFF9F2"/>
       </svg>
+    </div>
+  </section>
+
+
+    <!-- ===== СЕКЦІЯ "В НАЯВНОСТІ" ===== -->
+  <section class="in-stock-section" id="inStockSection" style="display:none;">
+    <div class="container">
+      <h2 class="section-title">✅ В наявності</h2>
+      <p class="section-subtitle">Готово до відправки або самовивозу</p>
+      <div class="catalog__grid" id="inStockGrid"></div>
     </div>
   </section>
 
@@ -90,7 +100,7 @@
       <div class="info__card">
         <div class="info__icon">🚚</div>
         <h3>Доставка</h3>
-        <p>Доставляємо власними силами по місту раз на день.</p>
+        <p>Доставляємо власними силами по місту у середу та неділю. Новою Поштою відправляємо тільки млинці та голубці</p>
       </div>
       <div class="info__card" id="about">
         <div class="info__icon">👩‍🍳</div>
@@ -150,6 +160,35 @@
         
         <label>Адреса доставки</label>
         <input type="text" id="orderAddress" placeholder="Вулиця, будинок, квартира">
+
+        <!-- Спосіб отримання -->
+        <div class="delivery-options">
+            <p class="delivery-title">Спосіб отримання:</p>
+
+            <label class="delivery-label">
+                <input type="radio" name="deliveryType" value="pickup" checked onchange="onDeliveryChange()">
+                <span>🏠 <b>Самовивіз</b> (с. Катеринівка, вул. Східна, 16)</span>
+            </label>
+
+            <label class="delivery-label">
+                <input type="radio" name="deliveryType" value="city" onchange="onDeliveryChange()">
+                <span>🚚 <b>Доставка по місту</b> (тільки середа та неділя)</span>
+            </label>
+
+            <label class="delivery-label">
+                <input type="radio" name="deliveryType" value="np" onchange="onDeliveryChange()">
+                <span>📦 <b>Нова Пошта</b> (тільки млинці та голубці)</span>
+            </label>
+        </div>
+
+        <div id="deliveryWarning" class="delivery-warning" style="display:none;"></div>
+        <div id="deliveryFields"></div>
+
+        <!-- Блок попередження -->
+        <div id="deliveryWarning" class="delivery-warning" style="display:none;"></div>
+
+        <!-- Поля для адреси/НП (з'являються динамічно) -->
+        <div id="deliveryFields"></div>
         
         <label>Коментар до замовлення</label>
         <textarea id="orderComment" rows="3" placeholder="Наприклад: подзвоніть за 30 хвилин"></textarea>
